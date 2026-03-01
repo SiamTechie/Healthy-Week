@@ -1,0 +1,610 @@
+﻿<!doctype html>
+<html lang="th">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Healthy Week Registration</title>
+    <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.0.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.0.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.0.0/firebase-firestore-compat.js"></script>
+    <script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body class="bg-gray-50 min-h-screen">
+    <div id="app" class="pb-12">
+
+        <!-- Navigation -->
+        <nav class="gradient-header text-white shadow-lg sticky top-0 z-50">
+            <div class="max-w-6xl mx-auto px-4 py-3">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 bg-white rounded-full flex items-center justify-center">
+                            <svg class="w-6 h-6 text-orange-500" fill="currentColor" viewBox="0 0 24 24">
+                                <path
+                                    d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+                            </svg>
+                        </div>
+                        <div>
+                            <h1 id="nav-title" class="text-lg font-semibold">Healthy Week</h1>
+                            <p id="nav-company" class="text-xs opacity-90">ลงทะเบียนกิจกรรม</p>
+                        </div>
+                    </div>
+                    <button id="admin-toggle" class="p-2 hover:bg-white/20 rounded-lg transition-colors"
+                        title="Admin Panel">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                            <circle cx="12" cy="12" r="3" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Toast Container -->
+        <div id="toast-container" class="fixed top-20 left-1/2 transform -translate-x-1/2 z-50"></div>
+
+        <!-- Main Content -->
+        <main id="main-content" class="px-4 py-6">
+
+            <!-- ═══ FORM VIEW ═══ -->
+            <div id="form-view">
+                <div class="max-w-2xl mx-auto">
+                    <div class="bg-white rounded-2xl shadow-lg">
+                        <div class="bg-teal-light px-6 py-4 border-b border-teal-200 rounded-t-2xl">
+                            <h2 class="text-xl font-semibold accent-teal flex items-center gap-2">
+                                <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
+                                    <path
+                                        d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 14l-5-5 1.41-1.41L12 14.17l4.59-4.58L18 11l-6 6z" />
+                                </svg>
+                                <span id="form-header-title">แบบฟอร์มลงทะเบียน Healthy Week</span>
+                            </h2>
+                            <p class="text-gray-600 text-sm mt-1">กรุณากรอกข้อมูลให้ครบถ้วน</p>
+                        </div>
+
+                        <form id="registration-form" class="p-6 space-y-6">
+                            <!-- Branch -->
+                            <div class="space-y-2 relative" id="branch-container">
+                                <label class="block text-sm font-medium text-gray-700">สาขา <span
+                                        class="text-red-500">*</span></label>
+                                <input type="text" id="branch-input" placeholder="พิมพ์ชื่อหรือรหัสสาขา..." required
+                                    class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl text-gray-700 transition-all focus:border-teal-500">
+                                <input type="hidden" id="branch" required>
+                                <div id="branch-dropdown"
+                                    class="absolute z-50 w-full mt-1 bg-white border border-gray-200 rounded-xl shadow-2xl max-h-[300px] overflow-y-auto hidden">
+                                </div>
+                            </div>
+
+                            <!-- Personal Info -->
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div class="space-y-2">
+                                    <label class="block text-sm font-medium text-gray-700">ชื่อ-นามสกุล <span
+                                            class="text-red-500">*</span></label>
+                                    <input type="text" id="fullName" required placeholder="กรอกชื่อ-นามสกุล"
+                                        class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl transition-all">
+                                </div>
+                                <div class="space-y-2">
+                                    <label class="block text-sm font-medium text-gray-700">เบอร์โทรศัพท์ <span
+                                            class="text-red-500">*</span></label>
+                                    <input type="tel" id="phone" required pattern="^0\d{8,9}$"
+                                        placeholder="0xx-xxx-xxxx"
+                                        title="กรุณากรอกเบอร์โทรศัพท์ที่ขึ้นต้นด้วย 0 และมีตัวเลข 9-10 หลัก"
+                                        class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl transition-all">
+                                </div>
+                            </div>
+
+                            <!-- Activities -->
+                            <div class="space-y-3">
+                                <label class="block text-sm font-medium text-gray-700">กิจกรรม Healthy Week ที่เข้าร่วม
+                                    <span class="text-red-500">*</span></label>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="activities-container"></div>
+                                <div id="other-activity-container" class="hidden mt-2">
+                                    <input type="text" id="otherActivity" placeholder="ระบุกิจกรรมอื่นๆ"
+                                        class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl transition-all">
+                                </div>
+                            </div>
+
+                            <!-- Health Measurements -->
+                            <div class="bg-orange-light rounded-xl p-4 space-y-4">
+                                <h3 class="font-medium accent-orange flex items-center gap-2">
+                                    <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                                        <path
+                                            d="M19.5 6c-1.31 0-2.37 1.01-2.48 2.3-1.88-.5-2.84-1.8-5.02-1.8-2.19 0-3.14 1.3-5.02 1.8C6.87 7.01 5.81 6 4.5 6 3.12 6 2 7.12 2 8.5V9c0 6 3.6 7.81 6.52 7.98C9.53 17.62 10.72 18 12 18s2.47-.38 3.48-1.02C18.4 16.81 22 15 22 9v-.5C22 7.12 20.88 6 19.5 6z" />
+                                    </svg>
+                                    ผลการตรวจวัด
+                                </h3>
+                                <div class="grid grid-cols-2 md:grid-cols-3 gap-3">
+                                    <div class="space-y-1 col-span-2 md:col-span-1">
+                                        <label class="block text-xs text-gray-600">ความดันโลหิต (SYS/DIA)</label>
+                                        <div class="flex items-center gap-1">
+                                            <input type="number" id="bloodPressureSys" placeholder="120" min="50"
+                                                max="250"
+                                                class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm text-center">
+                                            <span class="text-gray-400">/</span>
+                                            <input type="number" id="bloodPressureDia" placeholder="80" min="30"
+                                                max="150"
+                                                class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm text-center">
+                                        </div>
+                                    </div>
+                                    <div class="space-y-1"><label class="block text-xs text-gray-600">น้ำตาลในเลือด
+                                            (mg/dl)</label><input type="number" id="bloodSugar" placeholder="100"
+                                            min="20" max="600"
+                                            class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm"></div>
+                                    <div class="space-y-1"><label class="block text-xs text-gray-600">น้ำหนัก
+                                            (Kg)</label><input type="number" step="0.1" id="weight" placeholder="65.5"
+                                            min="20" max="300"
+                                            class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm"></div>
+                                    <div class="space-y-1"><label class="block text-xs text-gray-600">ค่า
+                                            BMI</label><input type="number" step="0.1" id="bmi" placeholder="22.5"
+                                            min="10" max="60"
+                                            class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm"></div>
+                                    <div class="space-y-1"><label class="block text-xs text-gray-600">%
+                                            ไขมันในร่างกาย</label><input type="number" step="0.1" id="bodyFat"
+                                            placeholder="20.5" min="1" max="70"
+                                            class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm"></div>
+                                    <div class="space-y-1"><label class="block text-xs text-gray-600">%
+                                            ไขมันในช่องท้อง</label><input type="number" step="0.1" id="visceralFat"
+                                            placeholder="8" min="1" max="59"
+                                            class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm"></div>
+                                    <div class="space-y-1"><label
+                                            class="block text-xs text-gray-600">มวลกล้ามเนื้อ</label><input
+                                            type="number" step="0.1" id="muscleMass" placeholder="45" min="10" max="150"
+                                            class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm"></div>
+                                    <div class="space-y-1"><label
+                                            class="block text-xs text-gray-600">มวลกระดูก</label><input type="number"
+                                            step="0.1" id="boneMass" placeholder="2.5" min="0.5" max="10"
+                                            class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm"></div>
+                                </div>
+                            </div>
+
+                            <!-- Image Upload -->
+                            <div class="space-y-3">
+                                <label class="block text-sm font-medium text-gray-700">รูปภาพกิจกรรม (ไม่เกิน 3
+                                    ภาพ)</label>
+                                <div class="upload-zone rounded-xl p-6 text-center cursor-pointer transition-all relative"
+                                    id="upload-zone">
+                                    <input type="file" id="image-input" multiple accept="image/*" class="hidden">
+                                    <svg class="w-12 h-12 mx-auto accent-teal mb-2" fill="none" stroke="currentColor"
+                                        viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                                    </svg>
+                                    <p class="text-gray-600">คลิกหรือลากรูปมาวาง</p>
+                                    <p class="text-xs text-gray-400 mt-1">รองรับ JPG, PNG, WebP (จะถูก resize เป็น WebP
+                                        ไม่เกิน 400KB)</p>
+                                    <div id="upload-overlay"
+                                        class="absolute inset-0 bg-white/80 rounded-xl hidden items-center justify-center backdrop-blur-sm z-10">
+                                        <div class="flex flex-col items-center">
+                                            <svg class="animate-spin w-8 h-8 accent-teal mb-2" fill="none"
+                                                viewBox="0 0 24 24">
+                                                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor"
+                                                    stroke-width="4"></circle>
+                                                <path stroke="currentColor" fill="currentColor"
+                                                    d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z">
+                                                </path>
+                                            </svg>
+                                            <span class="text-sm font-medium text-teal-600">กำลังประมวลผลรูป...</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div id="image-previews" class="flex flex-wrap gap-3"></div>
+                            </div>
+
+                            <!-- Sales -->
+                            <div class="bg-teal-light rounded-xl p-4 space-y-4">
+                                <h3 class="font-medium accent-teal flex items-center gap-2">
+                                    <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                                        <path
+                                            d="M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zM1 2v2h2l3.6 7.59-1.35 2.45c-.16.28-.25.61-.25.96 0 1.1.9 2 2 2h12v-2H7.42c-.14 0-.25-.11-.25-.25l.03-.12.9-1.63h7.45c.75 0 1.41-.41 1.75-1.03l3.58-6.49c.08-.14.12-.31.12-.48 0-.55-.45-1-1-1H5.21l-.94-2H1zm16 16c-1.1 0-1.99.9-1.99 2s.89 2 1.99 2 2-.9 2-2-.9-2-2-2z" />
+                                    </svg>
+                                    ข้อมูลการขาย
+                                </h3>
+                                <div class="space-y-3">
+                                    <label class="block text-sm text-gray-700">ลูกค้าซื้อสินค้าหรือไม่?</label>
+                                    <div class="flex gap-4">
+                                        <label class="flex items-center gap-2 cursor-pointer"><input type="radio"
+                                                name="purchaseStatus" value="purchased"
+                                                class="w-4 h-4 accent-teal-500"><span
+                                                class="text-sm">ลูกค้าซื้อสินค้า</span></label>
+                                        <label class="flex items-center gap-2 cursor-pointer"><input type="radio"
+                                                name="purchaseStatus" value="not_interested"
+                                                class="w-4 h-4 accent-teal-500"><span
+                                                class="text-sm">ยังไม่สนใจซื้อ</span></label>
+                                    </div>
+                                </div>
+                                <div id="purchase-details" class="hidden space-y-3">
+                                    <div class="space-y-1"><label
+                                            class="block text-xs text-gray-600">รหัสสินค้าที่ซื้อ</label><input
+                                            type="text" id="productCodes" placeholder="SKU001, SKU002"
+                                            class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm"></div>
+                                    <div class="space-y-1"><label class="block text-xs text-gray-600">มูลค่ารวม
+                                            (บาท)</label><input type="number" id="totalValue" placeholder="1500"
+                                            class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm"></div>
+                                </div>
+                            </div>
+
+                            <!-- Other Activities -->
+                            <div class="space-y-2">
+                                <label class="block text-sm font-medium text-gray-700">กิจกรรมอื่นๆ ที่เข้าร่วม</label>
+                                <textarea id="otherActivities" rows="2" placeholder="ระบุกิจกรรมอื่นๆ (ถ้ามี)"
+                                    class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl transition-all resize-none"></textarea>
+                            </div>
+
+                            <!-- Submit -->
+                            <button type="submit" id="submit-btn"
+                                class="w-full btn-primary text-white font-semibold py-4 rounded-xl shadow-lg hover:shadow-xl transition-all flex items-center justify-center gap-2">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M5 13l4 4L19 7" />
+                                </svg>
+                                <span>บันทึกข้อมูล</span>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div><!-- /form-view -->
+
+            <!-- ═══ ADMIN VIEW ═══ -->
+            <div id="admin-view" class="hidden">
+                <div class="max-w-[800px] mx-auto space-y-4">
+
+                    <!-- Header -->
+                    <div class="flex justify-between items-center gap-3">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <h2 class="text-xl font-bold text-gray-800 shrink-0">Admin Panel</h2>
+                            <span id="admin-email-badge"
+                                class="hidden text-xs bg-teal-50 text-teal-700 border border-teal-200 px-2 py-1 rounded-full truncate max-w-[200px]"></span>
+                        </div>
+                        <button id="logout-btn"
+                            class="flex items-center gap-2 text-red-500 hover:text-red-700 bg-red-50 hover:bg-red-100 px-4 py-2 rounded-lg transition-colors font-medium text-sm shrink-0">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1">
+                                </path>
+                            </svg>
+                            ออกจากระบบ
+                        </button>
+                    </div>
+
+                    <!-- Tabs -->
+                    <div class="bg-white rounded-xl shadow-lg overflow-hidden">
+                        <div class="flex border-b">
+                            <button
+                                class="admin-tab flex-1 py-3 px-4 text-center text-sm font-medium transition-colors tab-active"
+                                data-tab="dashboard">📊 รายงาน</button>
+                            <button
+                                class="admin-tab flex-1 py-3 px-4 text-center text-sm font-medium transition-colors text-gray-500 hover:text-gray-700"
+                                data-tab="records">📋 รายการ</button>
+                            <button
+                                class="admin-tab flex-1 py-3 px-4 text-center text-sm font-medium transition-colors text-gray-500 hover:text-gray-700"
+                                data-tab="settings">⚙️ ตั้งค่า</button>
+                        </div>
+                    </div>
+
+                    <!-- ── Dashboard Tab ── -->
+                    <div id="tab-dashboard" class="admin-tab-content space-y-4">
+                        <!-- Stats -->
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+                            <div class="stat-card rounded-xl p-4 shadow-md border-l-4 border-orange">
+                                <p class="text-xs text-gray-500">ผู้ลงทะเบียน</p>
+                                <p id="stat-total" class="text-2xl font-bold accent-orange">0</p>
+                            </div>
+                            <div class="stat-card rounded-xl p-4 shadow-md border-l-4 border-teal">
+                                <p class="text-xs text-gray-500">ยอดขายรวม</p>
+                                <p id="stat-sales" class="text-2xl font-bold accent-teal">฿0</p>
+                            </div>
+                            <div class="stat-card rounded-xl p-4 shadow-md border-l-4 border-orange">
+                                <p class="text-xs text-gray-500">ซื้อสินค้า</p>
+                                <p id="stat-purchased" class="text-2xl font-bold accent-orange">0</p>
+                            </div>
+                            <div class="stat-card rounded-xl p-4 shadow-md border-l-4 border-teal">
+                                <p class="text-xs text-gray-500">อัตราการซื้อ</p>
+                                <p id="stat-rate" class="text-2xl font-bold accent-teal">0%</p>
+                            </div>
+                        </div>
+
+                        <!-- Dashboard Date Filter -->
+                        <div class="bg-white rounded-xl px-4 py-3 shadow-lg flex flex-wrap items-center gap-3">
+                            <span class="text-sm font-medium text-gray-600 shrink-0">แสดงข้อมูล:</span>
+                            <div class="flex gap-2">
+                                <button id="dash-filter-7d"
+                                    class="dash-preset-btn px-3 py-1.5 text-xs rounded-full border border-teal-500 text-teal-600 bg-teal-50 font-medium transition-colors">7
+                                    วัน</button>
+                                <button id="dash-filter-30d"
+                                    class="dash-preset-btn px-3 py-1.5 text-xs rounded-full border border-gray-200 hover:border-teal-400 hover:text-teal-600 transition-colors">30
+                                    วัน</button>
+                                <button id="dash-filter-all"
+                                    class="dash-preset-btn px-3 py-1.5 text-xs rounded-full border border-gray-200 hover:border-teal-400 hover:text-teal-600 transition-colors">ทั้งหมด</button>
+                            </div>
+                            <div class="flex items-center gap-1 ml-auto">
+                                <input type="date" id="dash-start-date"
+                                    class="px-2 py-1 border border-gray-200 rounded-lg text-xs">
+                                <span class="text-gray-400 text-xs">ถึง</span>
+                                <input type="date" id="dash-end-date"
+                                    class="px-2 py-1 border border-gray-200 rounded-lg text-xs">
+                            </div>
+                        </div>
+
+                        <!-- Export (compact) -->
+                        <div class="bg-white rounded-xl px-4 py-3 shadow-lg flex items-center justify-between gap-4">
+                            <span class="text-sm font-medium text-gray-600 shrink-0">ส่งออกข้อมูล</span>
+                            <div class="flex gap-2">
+                                <button id="export-excel"
+                                    class="bg-green-600 hover:bg-green-700 text-white text-xs px-3 py-1.5 rounded-lg flex items-center gap-1.5 transition-colors">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                                    </svg>
+                                    Excel
+                                </button>
+                                <button id="export-csv"
+                                    class="btn-secondary text-white text-xs px-3 py-1.5 rounded-lg flex items-center gap-1.5 transition-colors">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                                    </svg>
+                                    CSV
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Analytics -->
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <div class="bg-white rounded-xl p-4 shadow-lg">
+                                <h3 class="font-medium text-gray-700 mb-3 text-sm">กิจกรรมยอดนิยม</h3>
+                                <div id="top-activities-stats" class="space-y-3">
+                                    <p class="text-sm text-gray-500">รอข้อมูล...</p>
+                                </div>
+                            </div>
+                            <div class="bg-white rounded-xl p-4 shadow-lg">
+                                <h3 class="font-medium text-gray-700 mb-3 text-sm">สินค้ายอดนิยม</h3>
+                                <div id="top-products-stats" class="space-y-3">
+                                    <p class="text-sm text-gray-500">รอข้อมูล...</p>
+                                </div>
+                            </div>
+                            <div class="bg-white rounded-xl p-4 shadow-lg">
+                                <h3 class="font-medium text-gray-700 mb-3 text-sm">สถิติ 7 วันล่าสุด</h3>
+                                <div id="daily-trend-stats" class="space-y-2 h-48 overflow-y-auto">
+                                    <p class="text-sm text-gray-500">รอข้อมูล...</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div><!-- /tab-dashboard -->
+
+                    <!-- ── Records Tab ── -->
+                    <div id="tab-records" class="admin-tab-content hidden space-y-3">
+                        <!-- Filter Panel: search + branch + activity only -->
+                        <div class="bg-white rounded-xl shadow-lg px-4 py-3">
+                            <div class="flex flex-wrap gap-2 items-center">
+                                <input type="text" id="search-records" placeholder="ค้นหาชื่อ, เบอร์โทร..."
+                                    class="px-3 py-2 border border-gray-200 rounded-lg flex-1 text-sm min-w-[160px]">
+                                <select id="filter-branch"
+                                    class="px-3 py-2 border border-gray-200 rounded-lg text-sm flex-1 min-w-[130px]">
+                                    <option value="">-- ทุกสาขา --</option>
+                                </select>
+                                <select id="filter-activity"
+                                    class="px-3 py-2 border border-gray-200 rounded-lg text-sm flex-1 min-w-[130px]">
+                                    <option value="">-- ทุกกิจกรรม --</option>
+                                </select>
+                            </div>
+                        </div>
+                        <!-- Records List -->
+
+                        <div class="bg-white rounded-xl shadow-lg overflow-hidden">
+                            <div
+                                class="px-4 py-3 border-b flex items-center justify-between text-sm font-medium text-gray-600">
+                                <span>รายการบันทึก <span id="record-count-label" class="text-teal-600">(0
+                                        รายการ)</span></span>
+                            </div>
+                            <div id="records-list" class="divide-y max-h-[520px] overflow-y-auto"></div>
+                        </div>
+                    </div><!-- /tab-records -->
+
+                    <!-- ── Settings Tab ── -->
+                    <div id="tab-settings" class="admin-tab-content hidden space-y-6">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div class="bg-white rounded-xl p-4 shadow-lg">
+                                <h3 class="font-medium text-gray-700 mb-3 flex items-center gap-2">
+                                    <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                                        <path
+                                            d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z" />
+                                    </svg>
+                                    จัดการสาขา
+                                </h3>
+                                <div class="flex gap-2 mb-3">
+                                    <input type="text" id="new-branch" placeholder="ชื่อสาขาใหม่"
+                                        class="flex-1 px-4 py-2 border border-gray-200 rounded-lg">
+                                    <button id="add-branch" class="btn-primary text-white px-4 py-2 rounded-lg">+
+                                        เพิ่ม</button>
+                                </div>
+                                <div id="branch-list" class="space-y-2 h-96 overflow-y-auto pr-2"></div>
+                            </div>
+                            <div class="bg-white rounded-xl p-4 shadow-lg flex flex-col">
+                                <h3 class="font-medium text-gray-700 mb-3 flex items-center gap-2">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                                    </svg>
+                                    จัดการกิจกรรม
+                                </h3>
+                                <div class="flex gap-2 mb-3">
+                                    <input type="text" id="new-activity" placeholder="ชื่อกิจกรรมใหม่"
+                                        class="flex-1 px-4 py-2 border border-gray-200 rounded-lg">
+                                    <button id="add-activity" class="btn-secondary text-white px-4 py-2 rounded-lg">+
+                                        เพิ่ม</button>
+                                </div>
+                                <div id="activity-list" class="space-y-2 flex-1 overflow-y-auto pr-2"></div>
+                            </div>
+                        </div>
+                    </div><!-- /tab-settings -->
+
+                    <!-- Toggle Button -->
+                    <button id="back-to-form"
+                        class="hidden w-full bg-gray-100 text-gray-700 font-medium py-3 rounded-xl hover:bg-gray-200 transition-colors flex items-center justify-center gap-2">
+                        <svg id="back-btn-icon" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+                        </svg>
+                        <span id="back-btn-text">กลับไปหน้าฟอร์ม</span>
+                    </button>
+
+                </div>
+            </div><!-- /admin-view -->
+
+        </main>
+
+        <!-- ─── Health Summary Modal ─── -->
+        <div id="health-summary-modal" class="fixed inset-0 modal-overlay hidden items-center justify-center z-50 p-4">
+            <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl overflow-hidden">
+                <div class="gradient-header p-6 text-white text-center">
+                    <h2 class="text-2xl font-bold mb-2">✓ บันทึกข้อมูลสำเร็จ!</h2>
+                    <p class="text-sm opacity-90">สรุปผลการตรวจสุขภาพเบื้องต้น</p>
+                </div>
+                <div class="p-6 space-y-6 max-h-[calc(90vh-180px)] overflow-auto">
+                    <div
+                        class="health-card rounded-2xl p-4 bg-gradient-to-br from-orange-50 to-orange-100 border-2 border-orange-200">
+                        <div class="flex items-center gap-3 mb-3">
+                            <div
+                                class="metric-icon w-12 h-12 bg-orange-500 rounded-xl flex items-center justify-center text-white text-lg">
+                                📏</div><span class="font-medium text-gray-700">ค่ามวลกาย (BMI)</span>
+                        </div>
+                        <div class="flex items-baseline gap-2 mb-2"><span id="summary-bmi"
+                                class="metric-value text-3xl font-bold text-orange-600">-</span><span
+                                class="text-sm text-gray-600">kg/m²</span></div>
+                        <div id="summary-bmi-status"
+                            class="status-badge inline-block px-3 py-1 rounded-full text-xs font-semibold text-white bg-gray-400">
+                        </div>
+                        <p id="summary-bmi-advice" class="text-xs text-gray-700 mt-2"></p>
+                    </div>
+                    <div
+                        class="health-card rounded-2xl p-4 bg-gradient-to-br from-red-50 to-red-100 border-2 border-red-200">
+                        <div class="flex items-center gap-3 mb-3">
+                            <div
+                                class="metric-icon w-12 h-12 bg-red-500 rounded-xl flex items-center justify-center text-white text-lg">
+                                🩸</div><span class="font-medium text-gray-700">ระดับน้ำตาลในเลือด</span>
+                        </div>
+                        <div class="flex items-baseline gap-2 mb-2"><span id="summary-sugar"
+                                class="metric-value text-3xl font-bold text-red-600">-</span><span
+                                class="text-sm text-gray-600">mg/dl</span></div>
+                        <div id="summary-sugar-status"
+                            class="status-badge inline-block px-3 py-1 rounded-full text-xs font-semibold text-white bg-gray-400">
+                        </div>
+                        <p id="summary-sugar-advice" class="text-xs text-gray-700 mt-2"></p>
+                    </div>
+                    <div
+                        class="health-card rounded-2xl p-4 bg-gradient-to-br from-purple-50 to-purple-100 border-2 border-purple-200">
+                        <div class="flex items-center gap-3 mb-3">
+                            <div
+                                class="metric-icon w-12 h-12 bg-purple-500 rounded-xl flex items-center justify-center text-white text-lg">
+                                ❤️</div><span class="font-medium text-gray-700">ความดันโลหิต</span>
+                        </div>
+                        <div class="flex items-baseline gap-2 mb-2"><span id="summary-bp"
+                                class="metric-value text-3xl font-bold text-purple-600">-</span><span
+                                class="text-sm text-gray-600">mmHg</span></div>
+                        <div id="summary-bp-status"
+                            class="status-badge inline-block px-3 py-1 rounded-full text-xs font-semibold text-white bg-gray-400">
+                        </div>
+                        <p id="summary-bp-advice" class="text-xs text-gray-700 mt-2"></p>
+                    </div>
+                    <div
+                        class="health-card rounded-2xl p-4 bg-gradient-to-br from-teal-50 to-teal-100 border-2 border-teal-200">
+                        <div class="flex items-center gap-3 mb-3">
+                            <div
+                                class="metric-icon w-12 h-12 bg-teal-500 rounded-xl flex items-center justify-center text-white text-lg">
+                                ⚖️</div><span class="font-medium text-gray-700">% ไขมันในร่างกาย</span>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <div class="flex items-baseline gap-2 mb-2"><span id="summary-fat"
+                                        class="metric-value text-3xl font-bold text-teal-600">-</span><span
+                                        class="text-sm text-gray-600">%</span></div>
+                                <div id="summary-fat-status"
+                                    class="status-badge inline-block px-3 py-1 rounded-full text-xs font-semibold text-white bg-gray-400">
+                                </div>
+                            </div>
+                            <svg class="w-16 h-16" viewBox="0 0 100 100">
+                                <circle cx="50" cy="50" r="45" fill="none" stroke="#e0e0e0" stroke-width="8" />
+                                <circle id="fat-progress-ring" class="progress-ring" cx="50" cy="50" r="45" fill="none"
+                                    stroke="#14b8a6" stroke-width="8" stroke-linecap="round"
+                                    transform="rotate(-90 50 50)" />
+                            </svg>
+                        </div>
+                    </div>
+                    <div
+                        class="health-card rounded-2xl p-4 bg-gradient-to-br from-green-50 to-green-100 border-2 border-green-200">
+                        <h3 class="font-semibold text-gray-700 mb-3 text-center">📊 คะแนนสุขภาพรวม</h3>
+                        <div class="w-full bg-gray-200 rounded-full h-4 overflow-hidden">
+                            <div id="health-score-bar"
+                                class="h-full bg-gradient-to-r from-green-400 to-green-600 rounded-full transition-all duration-1000"
+                                style="width: 0%"></div>
+                        </div>
+                        <p id="health-score-text" class="text-center mt-2 font-bold text-green-600 text-lg">-</p>
+                        <p id="health-score-message" class="text-xs text-gray-700 text-center mt-2"></p>
+                    </div>
+                </div>
+                <div class="bg-gray-50 p-4 border-t border-gray-200">
+                    <button id="close-summary"
+                        class="w-full btn-primary text-white font-semibold py-3 rounded-xl hover:shadow-lg transition-all">ตกลง
+                        แล้วกลับไปฟอร์ม</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ─── Delete Modal ─── -->
+        <div id="delete-modal" class="fixed inset-0 modal-overlay hidden items-center justify-center z-50 p-4">
+            <div class="bg-white rounded-2xl p-6 max-w-sm w-full shadow-2xl">
+                <div class="text-center">
+                    <div class="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <svg class="w-8 h-8 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                        </svg>
+                    </div>
+                    <h3 class="text-lg font-semibold text-gray-800 mb-2">ยืนยันการลบ?</h3>
+                    <p id="delete-message" class="text-gray-600 text-sm mb-6"></p>
+                    <div class="flex gap-3">
+                        <button id="cancel-delete"
+                            class="flex-1 py-2 px-4 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50">ยกเลิก</button>
+                        <button id="confirm-delete"
+                            class="flex-1 py-2 px-4 bg-red-500 text-white rounded-lg hover:bg-red-600">ลบ</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ─── Detail Modal ─── -->
+        <div id="detail-modal" class="fixed inset-0 modal-overlay hidden items-center justify-center z-50 p-4">
+            <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl max-h-[90%] overflow-auto">
+                <div class="p-6">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="text-lg font-semibold text-gray-800">รายละเอียดการลงทะเบียน</h3>
+                        <button id="close-detail" class="p-2 hover:bg-gray-100 rounded-lg">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M6 18L18 6M6 6l12 12" />
+                            </svg>
+                        </button>
+                    </div>
+                    <div id="detail-content" class="space-y-4"></div>
+                </div>
+            </div>
+        </div>
+
+    </div><!-- /app -->
+
+    <!-- App Scripts -->
+    <script src="js/config.js"></script>
+    <script src="js/health.js"></script>
+    <script src="js/firebase-data.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/app.js"></script>
+
+</body>
+
+</html>

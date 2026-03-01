@@ -1,0 +1,122 @@
+* {
+    font-family: 'Prompt', sans-serif;
+}
+
+.gradient-header {
+    background: linear-gradient(135deg, #f26924 0%, #17b69f 100%);
+}
+
+.btn-primary { background: #f26924; }
+.btn-primary:hover { background: #d85a1f; }
+.btn-secondary { background: #17b69f; }
+.btn-secondary:hover { background: #139182; }
+
+.accent-orange { color: #f26924; }
+.accent-teal { color: #17b69f; }
+.border-orange { border-color: #f26924; }
+.border-teal { border-color: #17b69f; }
+.bg-orange-light { background: rgba(242, 105, 36, 0.1); }
+.bg-teal-light { background: rgba(23, 182, 159, 0.1); }
+
+input:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: #17b69f;
+    box-shadow: 0 0 0 3px rgba(23, 182, 159, 0.2);
+}
+
+.checkbox-custom:checked {
+    background-color: #17b69f;
+    border-color: #17b69f;
+}
+
+.image-preview {
+    width: 100px;
+    height: 100px;
+    object-fit: cover;
+    border-radius: 8px;
+}
+
+.upload-zone {
+    border: 2px dashed #17b69f;
+    background: rgba(23, 182, 159, 0.05);
+}
+.upload-zone:hover { background: rgba(23, 182, 159, 0.1); }
+
+.toast { animation: slideIn 0.3s ease, fadeOut 0.3s ease 2.7s; }
+
+@keyframes slideIn {
+    from { transform: translateY(-100%); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+}
+@keyframes fadeOut {
+    from { opacity: 1; }
+    to { opacity: 0; }
+}
+
+.modal-overlay {
+    background: rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(4px);
+}
+
+.tab-active {
+    border-bottom: 3px solid #f26924;
+    color: #f26924;
+}
+
+.stat-card { background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%); }
+
+@keyframes slideUp {
+    from { transform: translateY(30px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+}
+@keyframes scaleIn {
+    from { transform: scale(0.8); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+}
+@keyframes fillProgress {
+    from { stroke-dashoffset: 283; }
+    to { stroke-dashoffset: 0; }
+}
+
+.health-summary { animation: slideUp 0.5s ease-out; }
+.health-metric { animation: slideUp 0.5s ease-out; }
+.metric-icon { animation: scaleIn 0.6s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.progress-ring {
+    stroke-dasharray: 283;
+    stroke-dashoffset: 283;
+    animation: fillProgress 1.5s ease-out forwards;
+}
+.metric-value { animation: slideUp 0.7s ease-out; }
+.status-badge { animation: slideUp 0.6s ease-out; }
+
+.confetti {
+    position: fixed;
+    pointer-events: none;
+    animation: confettiFall 3s ease-out forwards;
+}
+@keyframes confettiFall {
+    to { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+}
+
+.health-card {
+    position: relative;
+    overflow: hidden;
+    animation: slideUp 0.5s ease-out;
+}
+.health-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+    animation: shine 2s infinite;
+}
+@keyframes shine {
+    0% { left: -100%; }
+    50% { left: 100%; }
+    100% { left: 100%; }
+}
+
+body { box-sizing: border-box; }
